@@ -34,7 +34,7 @@ class AsnbCalculatorTest extends TestCase
         $this->get('/asnb-calculator')
             ->assertOk()
             ->assertSee('Dividend &amp; Profit Calculator', false)
-            ->assertSee('5.20% (FY2025 latest)');
+            ->assertSee('6.00% (FY2026 official)');
     }
 
     public function test_official_rates_load_for_a_declared_year(): void

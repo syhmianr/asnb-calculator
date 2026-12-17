@@ -82,7 +82,9 @@ class AsnbCalculatorServiceTest extends TestCase
         $this->assertSame(10584.58, $result['totals']['final_value']);
 
         $projection = $this->service->project(10000, [], 6.00, 0, 2, zakatRate: AsnbCalculatorService::ZAKAT_RATE);
-        $this->assertSame(round(10584.58 * 1.06 * (1 - 0.0257), 2), $projection['totals']['ending_balance']);
+        // Year 2: 10,584.58 × 6% = 635.07, less 16.32 zakat = 618.75.
+        $this->assertSame(11203.33, $projection['totals']['ending_balance']);
+        $this->assertSame(31.74, $projection['totals']['zakat']);
     }
 
     public function test_average_and_custom_methods(): void
