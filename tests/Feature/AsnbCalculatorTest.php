@@ -24,8 +24,8 @@ class AsnbCalculatorTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('ASB declared rates')
-            ->assertSee('Example · ASB FY2025', false)
-            ->assertSee('5.75%')
+            ->assertSee('Example · ASB FY2026', false)
+            ->assertSee('6.00%')
             ->assertSee(route('calculator'));
     }
 
@@ -183,5 +183,21 @@ class AsnbCalculatorTest extends TestCase
             ->assertSet('savingYears', 3)
             ->assertSet('reinvest', false)
             ->assertSet('projection.totals.reinvest', false);
+    }
+
+    public function test_zakat_option_reduces_profit_and_survives_sharing(): void
+    {
+        Livewire::test(AsnbCalculator::class)
+            ->set('startingBalance', 10000)
+            ->set('financialYear', 2026)
+            ->set('deductZakat', true)
+            ->assertSet('results.totals.zakat', 15.42)
+            ->assertSet('results.totals.total_profit', 584.58)
+            ->assertSee('Deduct zakat (2.57%)')
+            ->call('share');
+
+        Livewire::test(AsnbCalculator::class, ['calculation' => Calculation::sole()])
+            ->assertSet('deductZakat', true)
+            ->assertSet('results.totals.total_profit', 584.58);
     }
 }

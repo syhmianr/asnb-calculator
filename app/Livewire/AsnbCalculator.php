@@ -28,6 +28,7 @@ class AsnbCalculator extends Component
     public $bonusRate;
     public $customBonusRate = '';
     public $includeBonus = true;
+    public $deductZakat = false;
 
     public $transactionTiming = AsnbCalculatorService::TIMING_BEGINNING;
     public $calculationMethod = AsnbRate::METHOD_MINIMUM;
@@ -132,6 +133,7 @@ class AsnbCalculator extends Component
                 timing: $this->transactionTiming,
                 method: $this->calculationMethod,
                 bonusCap: $this->bonusCap,
+                zakatRate: $this->zakatRate(),
             )
             : [];
 
@@ -168,7 +170,13 @@ class AsnbCalculator extends Component
             timing: $this->transactionTiming,
             method: $this->calculationMethod,
             bonusCap: $this->bonusCap,
+            zakatRate: $this->zakatRate(),
         );
+    }
+
+    public function zakatRate(): float
+    {
+        return $this->deductZakat ? AsnbCalculatorService::ZAKAT_RATE : 0.0;
     }
 
     public function projectionYears(): int
@@ -294,6 +302,7 @@ class AsnbCalculator extends Component
                 'dividend_option' => $this->dividendRate,
                 'bonus_option' => $this->bonusRate,
                 'include_bonus' => (bool) $this->includeBonus,
+                'deduct_zakat' => (bool) $this->deductZakat,
                 'calculation_method' => $this->calculationMethod,
                 'bonus_cap' => $this->bonusCap,
                 'saving_years' => $this->projectionYears(),
@@ -320,6 +329,7 @@ class AsnbCalculator extends Component
         $this->startingBalance = (float) $calculation->starting_balance;
         $this->transactionTiming = $calculation->transaction_timing;
         $this->includeBonus = $data['include_bonus'] ?? true;
+        $this->deductZakat = $data['deduct_zakat'] ?? false;
         $this->calculationMethod = $data['calculation_method'] ?? AsnbRate::METHOD_MINIMUM;
         $this->bonusCap = $data['bonus_cap'] ?? null;
         $this->savingYears = $data['saving_years'] ?? 1;

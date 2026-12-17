@@ -38,7 +38,7 @@ Withdrawals larger than the available balance (opening + deposit) are flagged be
 ## Data
 
 - `asnb_funds`: ASB, ASB 2, ASB 3 Didik, ASM, ASM 2 Wawasan, ASM 3 (add rows to add funds).
-- `asnb_rates`: one row per fund + financial year. Seeded with the declared ASB rates for FY2019–FY2025 (special bonuses folded into `bonus_rate`). The other funds have no rates seeded, so verify official figures before adding them.
+- `asnb_rates`: one row per fund + financial year. Seeded with the declared ASB rates for FY2019–FY2026 (special bonuses folded into `bonus_rate`). The other funds have no rates seeded, so verify official figures before adding them.
 - `calculations`: saved and shared calculations. `share_token` → `/asnb-calculator/{token}`. Holds only the calculator inputs and results, plus a nullable `user_id` for later.
 
 For a year with no declared rate (for example the current year), the dropdowns default to the latest declared rate, and the page says so.
