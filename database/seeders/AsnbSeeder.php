@@ -24,8 +24,9 @@ class AsnbSeeder extends Seeder
         }
 
         // Declared ASB distributions (sen per unit = % on RM1 units). Special bonuses
-        // are folded into bonus_rate. Source: PNB announcements, FY2019–FY2025.
+        // are folded into bonus_rate. Source: PNB announcements, FY2019–FY2026.
         $asbRates = [
+            2026 => [6.00, 0.00, 'Total 6.00 sen declared 17 Dec 2026; dividend/bonus split not yet published'],
             2025 => [5.20, 0.55, null],
             2024 => [5.50, 0.25, null],
             2023 => [4.25, 1.00, null],

@@ -72,6 +72,21 @@ class AsnbCalculatorServiceTest extends TestCase
         $this->assertSame(47.92, $result['months'][0]['dividend']);
     }
 
+    public function test_zakat_is_deducted_from_the_distribution(): void
+    {
+        $result = $this->service->calculate(10000, [], 6.00, 0, zakatRate: AsnbCalculatorService::ZAKAT_RATE);
+
+        $this->assertSame(600.0, $result['totals']['gross_profit']);
+        $this->assertSame(15.42, $result['totals']['zakat']);
+        $this->assertSame(584.58, $result['totals']['total_profit']);
+        $this->assertSame(10584.58, $result['totals']['final_value']);
+
+        $projection = $this->service->project(10000, [], 6.00, 0, 2, zakatRate: AsnbCalculatorService::ZAKAT_RATE);
+        // Year 2: 10,584.58 × 6% = 635.07, less 16.32 zakat = 618.75.
+        $this->assertSame(11203.33, $projection['totals']['ending_balance']);
+        $this->assertSame(31.74, $projection['totals']['zakat']);
+    }
+
     public function test_average_and_custom_methods(): void
     {
         $tx = ['January' => ['deposit' => 1200, 'withdrawal' => 0]];

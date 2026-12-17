@@ -39,6 +39,9 @@ class AsnbCalculatorService
     public const TIMING_BEGINNING = 'beginning';
     public const TIMING_END = 'end';
 
+    // Zakat al-Mustaghallat that ASNB can deduct from the distribution, as a % of it.
+    public const ZAKAT_RATE = 2.57;
+
     /**
      * @param  array<string, array{deposit?: mixed, withdrawal?: mixed}>  $transactions  keyed by month name
      * @return array{months: array, totals: array, invalid_months: array<int, string>}
@@ -51,6 +54,7 @@ class AsnbCalculatorService
         string $timing = self::TIMING_BEGINNING,
         string $method = AsnbRate::METHOD_MINIMUM,
         ?float $bonusCap = null,
+        float $zakatRate = 0.0,
     ): array {
         $balances = $this->calculateBalances($startingBalance, $transactions);
         $eligible = $this->eligibleBalances($balances, $timing, $method);
@@ -74,7 +78,9 @@ class AsnbCalculatorService
         $endSen = self::toSen(end($balances)['closing']);
         $averageClosing = array_sum(array_map(fn ($r) => self::toSen($r['closing']), $balances)) / 12;
 
-        $profit = round($dividend + $bonus, 2);
+        $grossProfit = round($dividend + $bonus, 2);
+        $zakat = round($grossProfit * $zakatRate / 100, 2);
+        $profit = round($grossProfit - $zakat, 2);
 
         return [
             'months' => $months,
@@ -92,6 +98,10 @@ class AsnbCalculatorService
                 'bonus_rate' => $bonusRate,
                 'estimated_dividend' => $dividend,
                 'estimated_bonus' => $bonus,
+                'zakat_rate' => $zakatRate,
+                'zakat' => $zakat,
+                'gross_profit' => $grossProfit,
+                // Net of zakat: what is actually credited.
                 'total_profit' => $profit,
                 'final_value' => round(self::toRm($endSen) + $profit, 2),
                 // Profit relative to the average month-end balance actually held.
@@ -117,19 +127,21 @@ class AsnbCalculatorService
         string $timing = self::TIMING_BEGINNING,
         string $method = AsnbRate::METHOD_MINIMUM,
         ?float $bonusCap = null,
+        float $zakatRate = 0.0,
     ): array {
         $balance = self::toRm(self::toSen($startingBalance));
         $start = $balance;
-        $deposits = $withdrawals = $dividend = $bonus = 0.0;
+        $deposits = $withdrawals = $dividend = $bonus = $zakat = 0.0;
         $rows = [];
 
         for ($year = 1; $year <= max(1, $years); $year++) {
-            $t = $this->calculate($balance, $transactions, $dividendRate, $bonusRate, $timing, $method, $bonusCap)['totals'];
+            $t = $this->calculate($balance, $transactions, $dividendRate, $bonusRate, $timing, $method, $bonusCap, $zakatRate)['totals'];
 
             $deposits += $t['total_deposits'];
             $withdrawals += $t['total_withdrawals'];
             $dividend += $t['estimated_dividend'];
             $bonus += $t['estimated_bonus'];
+            $zakat += $t['zakat'];
             $closing = $reinvest ? $t['final_value'] : $t['ending_balance'];
             $contributed = round($start + $deposits - $withdrawals, 2);
 
@@ -140,6 +152,7 @@ class AsnbCalculatorService
                 'withdrawals' => $t['total_withdrawals'],
                 'dividend' => $t['estimated_dividend'],
                 'bonus' => $t['estimated_bonus'],
+                'zakat' => $t['zakat'],
                 'profit' => $t['total_profit'],
                 'closing' => $closing,
                 // Split of the closing balance into money put in vs. reinvested earnings.
@@ -150,7 +163,7 @@ class AsnbCalculatorService
             $balance = $closing;
         }
 
-        $profit = round($dividend + $bonus, 2);
+        $profit = round($dividend + $bonus - $zakat, 2);
 
         return [
             'years' => $rows,
@@ -162,6 +175,7 @@ class AsnbCalculatorService
                 'total_withdrawals' => round($withdrawals, 2),
                 'estimated_dividend' => round($dividend, 2),
                 'estimated_bonus' => round($bonus, 2),
+                'zakat' => round($zakat, 2),
                 'total_profit' => $profit,
                 'ending_balance' => $balance,
                 // Paid-out distributions still count towards what you end up with.

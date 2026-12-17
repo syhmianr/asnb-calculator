@@ -186,6 +186,16 @@
                         @endif
                         @unless ($includeBonus) <p class="hint">Bonus excluded — bonus rate = 0%.</p> @endunless
                     </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="flex cursor-pointer items-start gap-2.5 text-sm text-fg-2">
+                            <input type="checkbox" class="mt-0.5 size-4 rounded accent-accent" wire:model.live="deductZakat">
+                            <span>
+                                Deduct zakat ({{ pct(\App\Services\AsnbCalculatorService::ZAKAT_RATE) }})
+                                <span class="hint block">Zakat al-Mustaghallat that ASNB deducts from the distribution if you opted in. Results show the amount after zakat.</span>
+                            </span>
+                        </label>
+                    </div>
                 </div>
 
                 @unless ($opts['is_official'])
@@ -450,12 +460,21 @@
                         </div>
                         <dd class="whitespace-nowrap text-lg font-semibold tabular-nums text-fg">{{ rm($t['estimated_bonus']) }}</dd>
                     </div>
+                    @if ($deductZakat)
+                        <div class="flex items-start justify-between gap-3 py-4">
+                            <div>
+                                <dt class="text-sm text-fg-2">Zakat</dt>
+                                <dd class="text-xs text-subtle">{{ pct($t['zakat_rate']) }} of {{ rm($t['gross_profit']) }}</dd>
+                            </div>
+                            <dd class="whitespace-nowrap text-lg font-semibold tabular-nums text-neg">− {{ rm($t['zakat']) }}</dd>
+                        </div>
+                    @endif
                 </dl>
 
                 <div class="inset m-4 mt-0 p-4 sm:m-5 sm:mt-0">
                     <dl class="space-y-2 text-sm">
                         <div class="flex justify-between gap-3"><dt class="text-muted">Year-end balance</dt><dd class="tabular-nums text-fg-2">{{ rm($t['ending_balance']) }}</dd></div>
-                        <div class="flex justify-between gap-3"><dt class="text-muted">+ Dividend &amp; bonus</dt><dd class="tabular-nums text-pos">{{ rm($t['total_profit']) }}</dd></div>
+                        <div class="flex justify-between gap-3"><dt class="text-muted">+ Dividend &amp; bonus{{ $deductZakat ? ' (after zakat)' : '' }}</dt><dd class="tabular-nums text-pos">{{ rm($t['total_profit']) }}</dd></div>
                         <div class="flex justify-between border-t border-line-strong pt-2.5 text-base font-semibold text-fg"><dt>Estimated final value</dt><dd class="tabular-nums">{{ rm($t['final_value']) }}</dd></div>
                     </dl>
                     <p class="mt-3 text-xs text-subtle">Distributions are credited as new units after the financial year ends.</p>
